@@ -1,0 +1,10 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run rewrite script",
+			"type": "shell",
+			"command": "node C:\\Users\\prns-\\Desktop\\aqari_app\\_rewrite_all.js"
+		}
+	]
+}

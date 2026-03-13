@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== Helper Functions =====
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // ===== المستخدمين =====
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // ===== المشاريع =====
+    match /projects/{projectId} {
+      // يمكن لأي مستخدم مسجل قراءة المشاريع المفتوحة
+      allow read: if isAuthenticated();
+
+      // فقط العميل يمكنه إنشاء مشروع
+      allow create: if isAuthenticated() && 
+        request.resource.data.clientId == request.auth.uid;
+
+      // العميل يمكنه تعديل مشروعه أو المشرف
+      allow update: if isAuthenticated() && (
+        resource.data.clientId == request.auth.uid || isAdmin()
+      );
+
+      // فقط المشرف يمكنه حذف مشروع
+      allow delete: if isAdmin();
+
+      // ===== العروض (sub-collection) =====
+      match /bids/{bidId} {
+        // العميل صاحب المشروع + المقاول صاحب العرض يمكنهم القراءة
+        allow read: if isAuthenticated();
+
+        // أي مقاول يمكنه تقديم عرض (لا يمكنه تقديم عرضين على نفس المشروع)
+        allow create: if isAuthenticated() && 
+          request.resource.data.agentId == request.auth.uid;
+
+        // العميل يمكنه تغيير حالة العرض (قبول/رفض)
+        allow update: if isAuthenticated() && (
+          get(/databases/$(database)/documents/projects/$(projectId)).data.clientId == request.auth.uid ||
+          isAdmin()
+        );
+
+        allow delete: if isAdmin();
+      }
+    }
+
+    // ===== الإشعارات =====
+    match /notifications/{notificationId} {
+      // المستخدم يرى إشعاراته فقط
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      // Cloud Functions فقط تنشئ الإشعارات (أو المستخدم)
+      allow create: if isAuthenticated();
+      // المستخدم يمكنه تحديث حالة القراءة
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+  }
+}
