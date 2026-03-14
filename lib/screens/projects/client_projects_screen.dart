@@ -325,8 +325,7 @@ class _ClientProjectsScreenState extends State<ClientProjectsScreen> {
             // ===== اللوغو =====
             Stack(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                ClipOval(
                   child: CachedNetworkImage(
                     imageUrl: contractor.logo,
                     width: 75,
@@ -336,7 +335,7 @@ class _ClientProjectsScreenState extends State<ClientProjectsScreen> {
                       width: 75, height: 75,
                       decoration: BoxDecoration(
                         color: AppColors.primary.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(12),
+                        shape: BoxShape.circle,
                       ),
                       child: const Icon(Iconsax.building, color: AppColors.primary, size: 28),
                     ),
@@ -344,7 +343,7 @@ class _ClientProjectsScreenState extends State<ClientProjectsScreen> {
                       width: 75, height: 75,
                       decoration: BoxDecoration(
                         color: AppColors.primary.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(12),
+                        shape: BoxShape.circle,
                       ),
                       child: const Icon(Iconsax.building, color: AppColors.primary, size: 28),
                     ),

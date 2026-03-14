@@ -635,14 +635,25 @@ class _ProjectsScreenState extends State<ProjectsScreen> {
                   // العميل + عدد العروض + زر تقديم عرض
                   Row(
                     children: [
-                      Icon(
-                        Iconsax.user,
-                        size: 12,
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.4,
+                      ClipOval(
+                        child: Image.network(
+                          project['clientImage'] ?? 'https://ui-avatars.com/api/?name=${Uri.encodeComponent(project['client'] ?? 'ع')}&background=random&color=fff&size=64',
+                          width: 16,
+                          height: 16,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            width: 16,
+                            height: 16,
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
+                            child: Icon(
+                              Iconsax.building_3,
+                              size: 10,
+                              color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 3),
+                      const SizedBox(width: 4),
                       Text(
                         project['client'] ?? '',
                         style: TextStyle(

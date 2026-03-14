@@ -304,29 +304,29 @@ class _ProjectBidsScreenState extends State<ProjectBidsScreen> {
             child: Row(
               children: [
                 // صورة المقاول
-                Container(
+              ClipOval(
+                child: Image.network(
+                  'https://ui-avatars.com/api/?name=${Uri.encodeComponent(bid.agentName)}&background=random&color=fff&size=128',
                   width: 48,
                   height: 48,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        _getRankColor(rank),
-                        _getRankColor(rank).withValues(alpha: 0.7),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: Text(
-                      bid.agentName.isNotEmpty ? bid.agentName[0] : '؟',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 20,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    width: 48,
+                    height: 48,
+                    color: _getRankColor(rank).withValues(alpha: 0.2),
+                    child: Center(
+                      child: Text(
+                        bid.agentName.isNotEmpty ? bid.agentName[0] : '؟',
+                        style: TextStyle(
+                          color: _getRankColor(rank),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 20,
+                        ),
                       ),
                     ),
                   ),
                 ),
+              ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

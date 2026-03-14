@@ -540,6 +540,20 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
               ),
             ),
             const Spacer(),
+            ClipOval(
+              child: Image.network(
+                'https://ui-avatars.com/api/?name=${Uri.encodeComponent(minBid.agentName)}&background=random&color=fff&size=64',
+                width: 16,
+                height: 16,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                   width: 16, height: 16,
+                   color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
+                   child: Icon(Iconsax.building_3, size: 10, color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
             Text(
               minBid.agentName,
               style: TextStyle(
@@ -579,6 +593,20 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                 ),
               ),
               const Spacer(),
+              ClipOval(
+                child: Image.network(
+                  'https://ui-avatars.com/api/?name=${Uri.encodeComponent(maxBid.agentName)}&background=random&color=fff&size=64',
+                  width: 16,
+                  height: 16,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                     width: 16, height: 16,
+                     color: theme.colorScheme.onSurface.withValues(alpha: 0.1),
+                     child: Icon(Iconsax.building_3, size: 10, color: theme.colorScheme.onSurface.withValues(alpha: 0.5)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
               Text(
                 maxBid.agentName,
                 style: TextStyle(

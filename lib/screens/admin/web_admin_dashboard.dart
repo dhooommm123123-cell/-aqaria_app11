@@ -30,13 +30,32 @@ class _WebAdminDashboardState extends State<WebAdminDashboard> {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = MediaQuery.of(context).size.width >= 900;
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FC),
+      appBar: isDesktop ? null : AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Color(0xFF1E293B)),
+        title: Row(
+          children: [
+            Container(
+              width: 32, height: 32,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(colors: [Color(0xFF3B82F6), Color(0xFF2563EB)]),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Iconsax.building_4, size: 16, color: Colors.white),
+            ),
+            const SizedBox(width: 8),
+            const Text('عقاراتي - الإدارة', style: TextStyle(color: Color(0xFF1E293B), fontSize: 16, fontWeight: FontWeight.bold)),
+          ],
+        ),
+      ),
+      drawer: isDesktop ? null : Drawer(child: _buildSidebar(isMobile: true)),
       body: Row(
         children: [
-          // ===== SIDEBAR =====
-          _buildSidebar(),
-          // ===== MAIN CONTENT =====
+          if (isDesktop) _buildSidebar(isMobile: false),
           Expanded(child: _buildMainContent()),
         ],
       ),
@@ -44,12 +63,12 @@ class _WebAdminDashboardState extends State<WebAdminDashboard> {
   }
 
   // ===== SIDEBAR =====
-  Widget _buildSidebar() {
+  Widget _buildSidebar({bool isMobile = false}) {
     return Container(
       width: 260,
       decoration: BoxDecoration(
         color: Colors.white,
-        boxShadow: [
+        boxShadow: isMobile ? [] : [
           BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 20, offset: const Offset(2, 0)),
         ],
       ),
@@ -214,8 +233,9 @@ class _WebAdminDashboardState extends State<WebAdminDashboard> {
 
   // ===== DASHBOARD PAGE =====
   Widget _buildDashboardPage() {
+    final isDesktop = MediaQuery.of(context).size.width >= 900;
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
+      padding: EdgeInsets.all(isDesktop ? 24 : 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -232,41 +252,69 @@ class _WebAdminDashboardState extends State<WebAdminDashboard> {
                   ],
                 ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _headerBtn(Iconsax.notification, badge: '3'),
-                  const SizedBox(width: 8),
-                  _headerBtn(Iconsax.message, badge: '5'),
-                ],
-              ),
+              if (isDesktop)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _headerBtn(Iconsax.notification, badge: '3'),
+                    const SizedBox(width: 8),
+                    _headerBtn(Iconsax.message, badge: '5'),
+                  ],
+                ),
             ],
           ),
           const SizedBox(height: 24),
           // Stats
-          Row(
-            children: [
-              _dashStatCard('إجمالي الإيرادات', '${_adminService.totalRevenue.toStringAsFixed(0)} ر.س', '+23%', const Color(0xFF8B5CF6), Iconsax.money_recive),
-              const SizedBox(width: 16),
-              _dashStatCard('مشتركين جدد', '${_adminService.totalUsers}', '+18%', const Color(0xFF3B82F6), Iconsax.user_add),
-              const SizedBox(width: 16),
-              _dashStatCard('عقارات معلقة', '${_adminService.pendingAgents}', '-5%', const Color(0xFFF59E0B), Iconsax.building_4),
-              const SizedBox(width: 16),
-              _dashStatCard('بلاغات نشطة', '${_adminService.activeReports}', '+2', const Color(0xFFEF4444), Iconsax.warning_2),
-            ],
-          ),
+          if (isDesktop)
+            Row(
+              children: [
+                _dashStatCard('إجمالي الإيرادات', '${_adminService.totalRevenue.toStringAsFixed(0)} ر.س', '+23%', const Color(0xFF8B5CF6), Iconsax.money_recive, isDesktop: true),
+                const SizedBox(width: 16),
+                _dashStatCard('مشتركين جدد', '${_adminService.totalUsers}', '+18%', const Color(0xFF3B82F6), Iconsax.user_add, isDesktop: true),
+                const SizedBox(width: 16),
+                _dashStatCard('عقارات معلقة', '${_adminService.pendingAgents}', '-5%', const Color(0xFFF59E0B), Iconsax.building_4, isDesktop: true),
+                const SizedBox(width: 16),
+                _dashStatCard('بلاغات نشطة', '${_adminService.activeReports}', '+2', const Color(0xFFEF4444), Iconsax.warning_2, isDesktop: true),
+              ],
+            )
+          else
+            Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: _dashStatCard('الإيرادات', '${_adminService.totalRevenue.toStringAsFixed(0)}', '+23%', const Color(0xFF8B5CF6), Iconsax.money_recive, isDesktop: false)),
+                    const SizedBox(width: 12),
+                    Expanded(child: _dashStatCard('المشتركين', '${_adminService.totalUsers}', '+18%', const Color(0xFF3B82F6), Iconsax.user_add, isDesktop: false)),
+                  ],
+                ),
+                Row(
+                  children: [
+                    Expanded(child: _dashStatCard('عقارات معلقة', '${_adminService.pendingAgents}', '-5%', const Color(0xFFF59E0B), Iconsax.building_4, isDesktop: false)),
+                    const SizedBox(width: 12),
+                    Expanded(child: _dashStatCard('بلاغات', '${_adminService.activeReports}', '+2', const Color(0xFFEF4444), Iconsax.warning_2, isDesktop: false)),
+                  ],
+                ),
+              ],
+            ),
           const SizedBox(height: 24),
           // Charts Row
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Revenue Chart
-              Expanded(flex: 3, child: _buildRevenueChartCard()),
-              const SizedBox(width: 16),
-              // Users Distribution
-              Expanded(flex: 2, child: _buildUsersDistribution()),
-            ],
-          ),
+          if (isDesktop)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: _buildRevenueChartCard()),
+                const SizedBox(width: 16),
+                Expanded(flex: 2, child: _buildUsersDistribution()),
+              ],
+            )
+          else
+            Column(
+              children: [
+                _buildRevenueChartCard(),
+                const SizedBox(height: 16),
+                _buildUsersDistribution(),
+              ],
+            ),
           const SizedBox(height: 24),
           // Recent Activity
           _buildRecentActivityCard(),
@@ -296,45 +344,45 @@ class _WebAdminDashboardState extends State<WebAdminDashboard> {
     );
   }
 
-  Widget _dashStatCard(String title, String value, String change, Color color, IconData icon) {
+  Widget _dashStatCard(String title, String value, String change, Color color, IconData icon, {bool isDesktop = true}) {
     final isPositive = change.startsWith('+');
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 12, offset: const Offset(0, 4))],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  width: 44, height: 44,
-                  decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
-                  child: Icon(icon, size: 22, color: color),
+    final content = Container(
+      width: isDesktop ? null : double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 12, offset: const Offset(0, 4))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                width: 44, height: 44,
+                decoration: BoxDecoration(color: color.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                child: Icon(icon, size: 22, color: color),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: (isPositive ? const Color(0xFF10B981) : const Color(0xFFEF4444)).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: (isPositive ? const Color(0xFF10B981) : const Color(0xFFEF4444)).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(change, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: isPositive ? const Color(0xFF10B981) : const Color(0xFFEF4444))),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(value, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
-            const SizedBox(height: 4),
-            Text(title, style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
-          ],
-        ),
+                child: Text(change, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: isPositive ? const Color(0xFF10B981) : const Color(0xFFEF4444))),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(value, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Color(0xFF1E293B))),
+          const SizedBox(height: 4),
+          Text(title, style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
+        ],
       ),
     );
+    return isDesktop ? Expanded(child: content) : Padding(padding: const EdgeInsets.only(bottom: 16), child: content);
   }
 
   // Revenue Chart
